@@ -1,0 +1,87 @@
+// DeMar Logical ERD v0.1
+// IT21 - FYP
+
+Table HealthOfficer {
+  officer_id integer [pk]
+  full_name vachar [not null]
+  email varchar [unique, not null]
+  password_hash varchar [not null]
+  account_status varchar [not null]
+  created_at datetime [not null]
+}
+
+Table BreedingSiteReport {
+  report_id integer [pk]
+  tracking_code_hash varchar [unique, not null]
+  officer_id integer [null]
+  description text [not null]
+  address varchar
+  latitude decimal [not null]
+  longtitude decimal [not null]
+  priority_level integer
+  report_status varchar [not null]
+  submitted_at datetime [not null]
+  closed_at datetime
+}
+
+Table ReportEvidence {
+  evidence_id integer [pk]
+  report_id integer [not null]
+  file_path varchar [not null]
+  uploaded_at datetime [not null]
+}
+
+Table ReportStatusHistory {
+  history_id integer [pk]
+  report_id integer [not null]
+  officer_id integer [null]
+  previous_status varchar
+  new_status varchar [not null]
+  changed_at datetime [not null]
+}
+
+Table ReportRemark {
+  remark_id integer [pk]
+  report_id integer [not null]
+  officer_id integer [not null]
+  remark text [not null]
+  created_at datetime [not null]
+}
+
+Table FollowUpAction {
+  action_id integer [pk]
+  report_id integer [not null]
+  officer_id integer [not null]
+  action_type_id integer [not null]
+  description text
+  action_status varchar [not null]
+  scheduled_at datetime
+  completed_at datetime
+  created_at datetime [not null]
+}
+
+Table ActionType {
+  action_type_id integer [pk]
+  action_name varchar [unique, not null]
+  description text
+}
+
+// Entity Relationships
+
+Ref: HealthOfficer.officer_id < BreedingSiteReport.officer_id
+
+Ref: BreedingSiteReport.report_id < ReportEvidence.report_id
+
+Ref: BreedingSiteReport.report_id < ReportStatusHistory.report_id
+
+Ref: HealthOfficer.officer_id < ReportStatusHistory.officer_id
+
+Ref: BreedingSiteReport.report_id < ReportRemark.report_id
+
+Ref: HealthOfficer.officer_id < ReportRemark.officer_id
+
+Ref: BreedingSiteReport.report_id < FollowUpAction.report_id
+
+Ref: HealthOfficer.officer_id < FollowUpAction.officer_id
+
+Ref: ActionType.action_type_id < FollowUpAction.action_type_id
